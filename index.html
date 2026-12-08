@@ -22,13 +22,14 @@
 <script src="js/levels.js?v=1"></script>
 <script src="js/audio.js?v=1"></script>
 <script src="js/game.js?v=1"></script>
+<script src="js/republic.js?v=1"></script>
 <script>
 // 更新が確実に届くしくみ：開くたび・戻るたびに新しい版を確認し、入れ替わったら読み込み直す
 if ('serviceWorker' in navigator) {
   const hadController = !!navigator.serviceWorker.controller;
   let reloading = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!hadController || reloading) return;
+    if (!hadController || reloading || window.REPUBLIC) return;
     reloading = true; location.reload();
   });
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {

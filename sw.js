@@ -1,12 +1,12 @@
 // 毎回サーバーに新しい版を確かめる（ネット優先）。オフラインのときだけ保存した版を使う
-const CACHE = 'sneak-parade-v1';
-const FILES = ['./', 'index.html', 'style.css', 'js/levels.js', 'js/audio.js', 'js/game.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
+const CACHE = 'sneak-parade-v2';
+const FILES = ['./', 'index.html', 'style.css', 'js/levels.js', 'js/audio.js', 'js/game.js', 'js/republic.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).catch(() => {}));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('sneak-parade-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const req = e.request;
