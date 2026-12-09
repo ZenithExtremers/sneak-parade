@@ -7,7 +7,7 @@ const DEG = Math.PI / 180;
 const TYPES = {
   grunt:    { name: '下っ端',   color: '#ffffff', cost: 50,  spd: 1,    cap: 1, sus: 1,    skill: null,       desc: '安くて数で押す。特別な力はない' },
   strong:   { name: '力持ち',   color: '#ff4d4d', cost: 120, spd: 0.75, cap: 3, sus: 0.7,  skill: null,       desc: 'お宝を3つ運べる。足が遅く、見つかりやすい' },
-  hacker:   { name: 'ハッカー', color: '#4de1ff', cost: 150, spd: 1,    cap: 1, sus: 1,    skill: 'hack',     cd: 12, desc: '近くの監視カメラを数秒止める' },
+  hacker:   { name: 'ハッカー', color: '#4de1ff', cost: 150, spd: 1,    cap: 1, sus: 1,    skill: 'hack',     cd: 12, desc: '近くの監視カメラとレーザー柵を数秒止める' },
   lock:     { name: '鍵師',     color: '#ffd34d', cost: 140, spd: 1,    cap: 1, sus: 1,    skill: 'unlock',   cd: 6,  desc: '近くの鍵のかかった扉を開けて近道を作る' },
   disguise: { name: '変装名人', color: '#c07bff', cost: 170, spd: 1,    cap: 1, sus: 1,    skill: 'disguise', cd: 14, desc: 'しばらく警備員に見られても怪しまれない' },
   decoy:    { name: 'おとり',   color: '#ff9a3c', cost: 120, spd: 1,    cap: 1, sus: 1,    skill: 'decoy',    cd: 12, desc: 'その場で騒いで近くの警備員と犬を引きつける' },
@@ -378,6 +378,7 @@ function inCone(s, m) {
   return Math.abs(angNorm(Math.atan2(dy, dx) - s.ang)) <= s.fov / 2;
 }
 function laserOn(s) {
+  if (G && G.t < (s.offUntil || 0)) return false;
   const per = s.on + s.off, tt = ((G ? G.t : 0) * ((G && G.escape) ? 1.3 : 1) + s.ph) % per;
   return tt < s.on;
 }
@@ -427,10 +428,12 @@ function useSkill(m) {
   const lv = m.lv, cd = m.T.cd * Math.pow(0.85, lv - 1);
   const esc = G.escape;
   if (m.T.skill === 'hack') {
-    const cams = G.sec.filter(s => s.t === 'cam' && !(s.esc && !esc) && dist(s, m) < 2.3 * CELL);
-    if (!cams.length) { toast('近くにカメラがない'); return; }
-    cams.forEach(s => { s.offUntil = G.t + 4 + (lv - 1); s.revealed = true; });
-    toast(`カメラを${cams.length}台停止`, TYPES.hacker.color);
+    const near = s => s.t === 'cam' ? dist(s, m) < 2.3 * CELL : s.t === 'laser' && segDist(m, s.a, s.b) < 2.3 * CELL;
+    const tg = G.sec.filter(s => (s.t === 'cam' || s.t === 'laser') && !(s.esc && !esc) && near(s));
+    if (!tg.length) { toast('近くにカメラもレーザーもない'); return; }
+    tg.forEach(s => { s.offUntil = G.t + 4 + (lv - 1); s.revealed = true; });
+    const nc = tg.filter(s => s.t === 'cam').length, nl = tg.length - nc;
+    toast([nc ? `カメラ${nc}台` : '', nl ? `レーザー${nl}本` : ''].filter(Boolean).join('と') + 'を停止', TYPES.hacker.color);
   } else if (m.T.skill === 'unlock') {
     const r = (1.8 + 0.4 * (lv - 1)) * CELL;
     const ds = G.edges.filter(e => e.locked && dist(m, { x: (G.nodes[e.a].x + G.nodes[e.b].x) / 2, y: (G.nodes[e.a].y + G.nodes[e.b].y) / 2 }) < r);

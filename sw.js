@@ -1,5 +1,5 @@
 // 毎回サーバーに新しい版を確かめる（ネット優先）。オフラインのときだけ保存した版を使う
-const CACHE = 'sneak-parade-v2';
+const CACHE = 'sneak-parade-v3';
 const FILES = ['./', 'index.html', 'style.css', 'js/levels.js', 'js/audio.js', 'js/game.js', 'js/republic.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => {
   self.skipWaiting();
